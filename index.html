@@ -1,0 +1,3697 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DASHBOARD ĐIỀU HÀNH - UBND XÃ BÌNH MỸ</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #060913;
+            --card-bg: rgba(13, 20, 38, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            
+            --color-blue: #3b82f6;
+            --color-blue-glow: rgba(59, 130, 246, 0.35);
+            --color-green: #10b981;
+            --color-green-glow: rgba(16, 185, 129, 0.35);
+            --color-yellow: #f59e0b;
+            --color-yellow-glow: rgba(245, 158, 11, 0.35);
+            --color-red: #ef4444;
+            --color-red-glow: rgba(239, 68, 68, 0.35);
+            
+            --gradient-blue: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            --gradient-green: linear-gradient(135deg, #10b981, #047857);
+            --gradient-yellow: linear-gradient(135deg, #f59e0b, #b45309);
+            --gradient-red: linear-gradient(135deg, #ef4444, #b91c1c);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(30, 20, 80, 0.25) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(10, 40, 80, 0.25) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 24px;
+            overflow-x: hidden;
+        }
+
+        /* 55-inch screen optimization helper class */
+        @media (min-width: 1920px) {
+            body {
+                padding: 40px;
+            }
+            .dashboard-title {
+                font-size: 2.2rem !important;
+            }
+            .kpi-value {
+                font-size: 2.8rem !important;
+            }
+            .section-title {
+                font-size: 1.4rem !important;
+            }
+            .card-desc {
+                font-size: 1rem !important;
+            }
+        }
+
+        /* Header Styling */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--card-border);
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .commune-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            border: 2px solid var(--color-blue);
+        }
+
+        .commune-logo svg {
+            width: 40px;
+            height: 40px;
+            fill: var(--color-blue);
+        }
+
+        .header-text h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .header-text p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .controls-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .view-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-btn:hover, .view-btn.active {
+            background: var(--color-blue);
+            border-color: var(--color-blue);
+            box-shadow: 0 0 15px var(--color-blue-glow);
+        }
+
+        select.week-selector {
+            background: var(--card-bg);
+            border: 1px solid var(--color-blue);
+            color: var(--text-primary);
+            padding: 10px 24px;
+            font-weight: 700;
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--color-blue-glow);
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        select.week-selector:hover {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.6);
+        }
+
+        /* Glassmorphism Card base */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px 0 rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .glass-card.blue-accent::before { background: var(--gradient-blue); }
+        .glass-card.green-accent::before { background: var(--gradient-green); }
+        .glass-card.yellow-accent::before { background: var(--gradient-yellow); }
+        .glass-card.red-accent::before { background: var(--gradient-red); }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 15px rgba(255, 255, 255, 0.05);
+        }
+
+        /* Grid layouts */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* KPI Card Styles */
+        .kpi-card {
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .kpi-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .kpi-value-container {
+            margin-top: 14px;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+
+        .kpi-value {
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .kpi-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-top: 4px;
+        }
+
+        .kpi-subtext {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Badge and Text Colors */
+        .text-blue { color: var(--color-blue); }
+        .text-green { color: var(--color-green); }
+        .text-yellow { color: var(--color-yellow); }
+        .text-red { color: var(--color-red); }
+
+        .bg-blue-trans { background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+        .bg-green-trans { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+        .bg-yellow-trans { background: rgba(245, 158, 11, 0.15); color: #fde047; }
+        .bg-red-trans { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+
+        /* Chart card styles */
+        .card-header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border-left: 3px solid var(--color-blue);
+            margin-top: 14px;
+        }
+
+        /* SVG Workflow Chart */
+        .workflow-svg-container {
+            width: 100%;
+            height: 320px;
+            background: rgba(5, 7, 16, 0.4);
+            border-radius: 12px;
+            padding: 10px;
+            position: relative;
+        }
+
+        .flow-node-box {
+            position: absolute;
+            background: rgba(22, 29, 49, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 8px 12px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            width: 140px;
+            font-size: 0.8rem;
+            z-index: 10;
+        }
+
+        .flow-node-box .node-title {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .flow-node-box .node-val {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-top: 2px;
+        }
+
+        /* Flow SVG line styles */
+        .workflow-line {
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-dasharray: 6, 6;
+            animation: dash 30s linear infinite;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+
+        /* Gauges Container */
+        .gauges-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            height: 100%;
+            align-content: center;
+        }
+
+        .gauge-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .gauge-ring-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-top: 10px;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .gauge-percent {
+            position: absolute;
+            font-size: 1.1rem;
+            font-weight: 800;
+        }
+
+        /* Digital Transformation levels block */
+        .dx-rating-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .dx-metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .dx-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .dx-val {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .dx-rating-badge {
+            font-size: 1.1rem;
+            font-weight: 800;
+            padding: 6px 16px;
+            border-radius: 8px;
+            text-align: center;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+        }
+
+        /* Custom Horizontal Bar Chart */
+        .custom-bar-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 380px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .custom-bar-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .custom-bar-item.top-highlight {
+            border-color: rgba(59, 130, 246, 0.3);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .custom-bar-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .custom-bar-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .custom-bar-name {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .top-badge {
+            font-size: 0.65rem;
+            background: var(--color-blue);
+            color: #fff;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 800;
+        }
+
+        .custom-bar-val {
+            font-weight: 700;
+        }
+
+        .custom-bar-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .custom-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--color-blue);
+            width: 0;
+            transition: width 0.8s cubic-bezier(0.1, 0.8, 0.25, 1);
+        }
+
+        .custom-bar-item.top-highlight .custom-bar-fill {
+            background: linear-gradient(90deg, var(--color-blue), #60a5fa);
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+        }
+
+        /* Heatmap Table */
+        .heatmap-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .heatmap-table th {
+            text-align: left;
+            padding: 10px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+        }
+
+        .heatmap-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .heatmap-cell {
+            text-align: center;
+            font-weight: 700;
+            border-radius: 6px;
+            padding: 6px;
+            width: 70px;
+        }
+
+        .heatmap-pressure {
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        /* AI Insights & Recommendations */
+        .ai-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .ai-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ai-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .ai-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .ai-item::before {
+            content: '•';
+            color: var(--color-blue);
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+
+        .recs-card .ai-item::before {
+            content: '✓';
+            color: var(--color-green);
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        /* Admin / Data update styles */
+        .admin-section {
+            background: rgba(13, 20, 38, 0.4);
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .admin-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .admin-btn-container {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* SVG Icons */
+        .svg-icon {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .svg-icon-large {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        /* Modal for JSON data */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: #0d1426;
+            border: 1px solid var(--color-blue);
+            width: 80%;
+            max-width: 600px;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        textarea.json-textarea {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: #38bdf8;
+            font-family: monospace;
+            padding: 10px;
+            font-size: 0.8rem;
+            resize: none;
+            outline: none;
+            margin-bottom: 16px;
+        }
+
+        textarea.json-textarea:focus {
+            border-color: var(--color-blue);
+        }
+
+        /* Timeline Trend View Layout */
+        .trend-view-layout {
+            display: none;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .trend-charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 24px;
+        }
+
+        @media (max-width: 600px) {
+            .trend-charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="header-title-container">
+            <div class="commune-logo">
+                <svg class="svg-icon-large text-blue" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+                </svg>
+            </div>
+            <div class="header-text">
+                <h1 id="dashboard-main-title">Trung tâm Phục vụ Hành chính công xã Bình Mỹ</h1>
+                <p>Hệ thống Dashboard điều hành thông minh dành cho Lãnh đạo UBND</p>
+            </div>
+        </div>
+
+        <div class="controls-container">
+            <button id="toggle-trend-btn" class="view-btn">
+                <svg class="svg-icon" viewBox="0 0 24 24">
+                    <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+                </svg>
+                <span>Xem Xu Hướng</span>
+            </button>
+            <select id="week-selector" class="week-selector" onchange="changeWeek(this.value)">
+                <!-- Generated by JS -->
+            </select>
+        </div>
+    </header>
+
+    <!-- MAIN WEEKLY VIEW -->
+    <div id="weekly-view-container">
+        <!-- PART 1: OVERVIEW KPI CARDS -->
+        <div class="kpi-grid">
+            <!-- Received Total -->
+            <div class="glass-card kpi-card blue-accent">
+                <div class="kpi-header">
+                    <span>Tổng Hồ Sơ Tiếp Nhận</span>
+                    <div class="kpi-icon text-blue">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v-2H7v-2h7v-2H7V7h7v2h3v8h-3z"/></svg>
+                    </div>
+                </div>
+                <div class="kpi-value-container">
+                    <span id="kpi-received" class="kpi-value">-</span>
+                    <span id="kpi-received-badge" class="kpi-badge bg-blue-trans">Tuần</span>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Trong kỳ: <strong id="kpi-received-new">-</strong></span>
+                    <span>Tồn cũ: <strong id="kpi-received-prev">-</strong></span>
+                </div>
+            </div>
+
+            <!-- Resolved Total -->
+            <div class="glass-card kpi-card green-accent">
+                <div class="kpi-header">
+                    <span>Hồ Sơ Đã Giải Quyết</span>
+                    <div class="kpi-icon text-green">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                    </div>
+                </div>
+                <div class="kpi-value-container">
+                    <span id="kpi-resolved" class="kpi-value">-</span>
+                    <span id="kpi-resolved-badge" class="kpi-badge bg-green-trans">100% Đúng hạn</span>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Trước hạn: <strong id="kpi-resolved-before">-</strong></span>
+                    <span>Đúng hạn: <strong id="kpi-resolved-ontime">-</strong></span>
+                    <span>Quá hạn: <strong id="kpi-resolved-overdue">-</strong></span>
+                </div>
+            </div>
+
+            <!-- Pending Total -->
+            <div class="glass-card kpi-card yellow-accent">
+                <div class="kpi-header">
+                    <span>Hồ Sơ Đang Giải Quyết</span>
+                    <div class="kpi-icon text-yellow">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                    </div>
+                </div>
+                <div class="kpi-value-container">
+                    <span id="kpi-pending" class="kpi-value">-</span>
+                    <span id="kpi-pending-badge" class="kpi-badge bg-yellow-trans">Trong hạn</span>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Trong hạn: <strong id="kpi-pending-inhour">-</strong></span>
+                    <span>Quá hạn: <strong id="kpi-pending-overdue" class="text-red">0</strong></span>
+                </div>
+            </div>
+
+            <!-- Digital Rates -->
+            <div class="glass-card kpi-card green-accent" id="rate-card-block">
+                <div class="kpi-header">
+                    <span>Hiệu Suất & Số Hóa</span>
+                    <div class="kpi-icon text-green">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                    </div>
+                </div>
+                <div class="kpi-value-container">
+                    <span id="kpi-online-rate" class="kpi-value">-%</span>
+                    <span id="kpi-online-badge" class="kpi-badge bg-green-trans">Tỷ lệ trực tuyến</span>
+                </div>
+                <div class="kpi-subtext">
+                    <span>Đúng hạn: <strong id="kpi-ontime-rate">100%</strong></span>
+                    <span>Giải quyết: <strong id="kpi-resolve-rate">-%</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROW 2: SOURCE CHART & WORKFLOW -->
+        <div class="dashboard-layout">
+            <!-- Workflow -->
+            <div class="glass-card blue-accent">
+                <div class="card-header-container">
+                    <h2 class="section-title">
+                        <svg class="svg-icon text-blue" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                        PHẦN 4: DÒNG CHẢY HỒ SƠ (Workflow) - Vòng Đời Hồ Sơ Trong Kỳ
+                    </h2>
+                </div>
+                <div class="workflow-svg-container">
+                    <svg id="workflow-canvas" width="100%" height="100%" style="position: absolute; top:0; left:0; pointer-events: none;">
+                        <!-- Dynamic curved SVG paths will be drawn here -->
+                    </svg>
+                    <!-- Node boxes placed absolutely -->
+                    <!-- Col 1: Inputs -->
+                    <div class="flow-node-box" style="top: 30px; left: 20px; border-color: var(--color-blue);">
+                        <div class="node-title">Hồ sơ chuyển tiếp</div>
+                        <div id="node-prev" class="node-val text-blue">0</div>
+                    </div>
+                    <div class="flow-node-box" style="top: 190px; left: 20px; border-color: var(--color-blue);">
+                        <div class="node-title">Tiếp nhận trong kỳ</div>
+                        <div id="node-new" class="node-val text-blue">0</div>
+                        <div style="font-size:0.6rem; color:var(--text-secondary); margin-top:2px">
+                            Tr.tuyến: <span id="node-new-online" class="text-green">0</span> | Tr.tiếp: <span id="node-new-offline" class="text-yellow">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Col 2: Processing -->
+                    <div class="flow-node-box" style="top: 110px; left: 230px; width:160px; border-color: var(--color-blue); box-shadow: 0 0 15px rgba(59, 130, 246, 0.25);">
+                        <div class="node-title">Tổng hồ sơ phải xử lý</div>
+                        <div id="node-total" class="node-val text-blue">0</div>
+                        <div style="font-size:0.6rem; color:var(--text-secondary); margin-top:2px">
+                            (C) = (A) + (B)
+                        </div>
+                    </div>
+
+                    <!-- Col 3: Outputs -->
+                    <div class="flow-node-box" style="top: 30px; left: 470px; border-color: var(--color-green);">
+                        <div class="node-title">Đã giải quyết</div>
+                        <div id="node-resolved" class="node-val text-green">0</div>
+                        <div style="font-size:0.6rem; color:var(--text-secondary); margin-top:2px">
+                            Trước hạn: <span id="node-resolved-before" class="text-green">0</span> | Đúng: <span id="node-resolved-ontime">0</span> | Quá: <span id="node-resolved-overdue" class="text-red">0</span>
+                        </div>
+                    </div>
+                    <div class="flow-node-box" style="top: 190px; left: 470px; border-color: var(--color-yellow);">
+                        <div class="node-title">Đang giải quyết</div>
+                        <div id="node-pending" class="node-val text-yellow">0</div>
+                        <div style="font-size:0.6rem; color:var(--text-secondary); margin-top:2px">
+                            Trong hạn: <span id="node-pending-inhour" class="text-green">0</span> | Quá: <span id="node-pending-overdue" class="text-red">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-desc">
+                    <strong>Mô tả vòng đời hồ sơ:</strong> Sơ đồ trực quan hóa dòng chảy hồ sơ của xã Bình Mỹ từ đầu kỳ (gồm tồn kỳ trước và mới nhận trong tuần) chạy vào cổng thụ lý tập trung, sau đó phân rã ra kết quả xử lý thực tế cuối tuần.
+                </div>
+            </div>
+
+            <!-- Source & Rating -->
+            <div class="glass-card blue-accent">
+                <div class="card-header-container">
+                    <h2 class="section-title">
+                        <svg class="svg-icon text-blue" viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2 0v8h8c-.5-4.5-4-8-8-8zm0 10v10c4-.5 7.5-4 8-8h-8z"/></svg>
+                        PHẦN 2 & 7: NGUỒN TIẾP NHẬN & DVC
+                    </h2>
+                </div>
+                
+                <div style="display: flex; gap: 20px; align-items: center; justify-content: space-around; flex-wrap: wrap; height: 180px;">
+                    <div style="width: 140px; height: 140px; position: relative;">
+                        <canvas id="sourceChart"></canvas>
+                    </div>
+                    
+                    <div class="dx-rating-container" style="flex-grow: 1;">
+                        <div class="dx-metric-row">
+                            <span class="dx-label">Chỉ số trực tuyến:</span>
+                            <span id="dx-online-val" class="dx-val text-green">0%</span>
+                        </div>
+                        <div style="text-align: center">
+                            <span class="dx-label" style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-secondary);">Đánh giá chuyển đổi số</span>
+                            <div id="dx-rating-badge" class="dx-rating-badge bg-green-trans">Tốt</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-desc">
+                    <strong>Đánh giá dịch vụ công trực tuyến:</strong> Thể hiện tỷ trọng hồ sơ nộp trực tuyến qua cổng Dịch vụ công so với hồ sơ nộp trực tiếp tại một cửa hoặc qua bưu chính. Mức độ đạt chỉ tiêu xếp hạng Rất tốt (&ge;90%), Tốt (80-90%), Trung bình (60-80%), Cần cải thiện (&lt;60%).
+                </div>
+            </div>
+        </div>
+
+        <!-- ROW 3: STRUCTURE & PENDING BY FIELD -->
+        <div class="dashboard-layout">
+            <!-- Structure Bar Chart -->
+            <div class="glass-card blue-accent">
+                <div class="card-header-container">
+                    <h2 class="section-title">
+                        <svg class="svg-icon text-blue" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                        PHẦN 3: CƠ CẤU HỒ SƠ THEO LĨNH VỰC (Sắp xếp giảm dần, làm nổi bật Top 5)
+                    </h2>
+                </div>
+                <div id="fields-bar-list" class="custom-bar-list">
+                    <!-- Dynamic bar list rendered by JS -->
+                </div>
+                <div class="card-desc">
+                    <strong>Cơ cấu hồ sơ:</strong> Khối lượng hồ sơ được tổng hợp và phân loại theo từng lĩnh vực chuyên môn. Top 5 lĩnh vực có khối lượng công việc áp lực lớn nhất được tự động tô viền phát sáng và đánh dấu huy hiệu TOP.
+                </div>
+            </div>
+
+            <!-- Pending status by field -->
+            <div class="glass-card blue-accent">
+                <div class="card-header-container">
+                    <h2 class="section-title">
+                        <svg class="svg-icon text-blue" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10H7v-2h10v2z"/></svg>
+                        PHẦN 6: TÌNH HÌNH HỒ SƠ ĐANG GIẢI QUYẾT THEO LĨNH VỰC (Trong hạn)
+                    </h2>
+                </div>
+                <div style="height: 310px; width: 100%; position: relative;">
+                    <canvas id="pendingChart"></canvas>
+                </div>
+                <div class="card-desc">
+                    <strong>Chú thích lãnh đạo:</strong> Đây là khối lượng hồ sơ đang trong thời hạn xử lý bình thường, đang chuyển tiếp xử lý sang tuần sau theo đúng quy trình nghiệp vụ. Không phải hồ sơ bị chậm trễ hay tồn đọng.
+                </div>
+            </div>
+        </div>
+
+        <!-- ROW 4: HEATMAP & PERFORMANCE -->
+        <div class="dashboard-layout">
+            <!-- Heatmap -->
+            <div class="glass-card blue-accent">
+                <div class="card-header-container">
+                    <h2 class="section-title">
+                        <svg class="svg-icon text-blue" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM8 20H4v-4h4v4zm0-6H4v-4h4v4zm0-6H4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4zm6 12h-4v-4h4v4zm0-6h-4v-4h4v4zm0-6h-4V4h4v4z"/></svg>
+                        PHẦN 8: BẢN ĐỒ NHIỆT ÁP LỰC CỦA CÁC LĨNH VỰC CHUYÊN MÔN
+                    </h2>
+                </div>
+                <div style="overflow-x: auto; width:100%;">
+                    <table class="heatmap-table">
+                        <thead>
+                            <tr>
+                                <th>Lĩnh vực giải quyết</th>
+                                <th style="text-align:center">Tiếp nhận mới</th>
+                                <th style="text-align:center">Đang xử lý</th>
+                                <th style="text-align:center">Tỷ lệ trực tuyến</th>
+                                <th style="text-align:center">Độ Áp Lực</th>
+                            </tr>
+                        </thead>
+                        <tbody id="heatmap-tbody">
+                            <!-- Generated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-desc">
+                    <strong>Thuật toán tính độ áp lực:</strong> Kết hợp chỉ số Khối lượng tiếp nhận trong tuần, số hồ sơ đang giải quyết tồn đọng chuyển tiếp và tỷ lệ hồ sơ trực tiếp (nộp trực tiếp tốn nhiều thời gian thụ lý thủ công của công chức).
+                </div>
+            </div>
+
+            <!-- Performance Rings -->
+            <div class="glass-card blue-accent">
+                <div class="card-header-container">
+                    <h2 class="section-title">
+                        <svg class="svg-icon text-blue" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+                        PHẦN 5: HIỆU SUẤT GIẢI QUYẾT HỒ SƠ
+                    </h2>
+                </div>
+                <div class="gauges-grid">
+                    <!-- Gauge 1: Tỷ lệ giải quyết -->
+                    <div class="gauge-item">
+                        <div class="gauge-ring-container">
+                            <svg width="80" height="80">
+                                <circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="none"/>
+                                <circle id="ring-resolve" cx="40" cy="40" r="32" stroke="var(--color-blue)" stroke-width="6" fill="none" stroke-dasharray="201" stroke-dashoffset="201" style="transition: stroke-dashoffset 0.8s ease;"/>
+                            </svg>
+                            <span id="gauge-resolve-val" class="gauge-percent">0%</span>
+                        </div>
+                        <span class="gauge-label">Tỷ lệ giải quyết</span>
+                    </div>
+
+                    <!-- Gauge 2: Tỷ lệ đúng hạn -->
+                    <div class="gauge-item">
+                        <div class="gauge-ring-container">
+                            <svg width="80" height="80">
+                                <circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="none"/>
+                                <circle id="ring-ontime" cx="40" cy="40" r="32" stroke="var(--color-green)" stroke-width="6" fill="none" stroke-dasharray="201" stroke-dashoffset="201" style="transition: stroke-dashoffset 0.8s ease;"/>
+                            </svg>
+                            <span id="gauge-ontime-val" class="gauge-percent">0%</span>
+                        </div>
+                        <span class="gauge-label">Tỷ lệ đúng hạn</span>
+                    </div>
+
+                    <!-- Gauge 3: Tỷ lệ trước hạn -->
+                    <div class="gauge-item">
+                        <div class="gauge-ring-container">
+                            <svg width="80" height="80">
+                                <circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="none"/>
+                                <circle id="ring-before" cx="40" cy="40" r="32" stroke="var(--color-green)" stroke-width="6" fill="none" stroke-dasharray="201" stroke-dashoffset="201" style="transition: stroke-dashoffset 0.8s ease;"/>
+                            </svg>
+                            <span id="gauge-before-val" class="gauge-percent">0%</span>
+                        </div>
+                        <span class="gauge-label">Tỷ lệ trước hạn</span>
+                    </div>
+
+                    <!-- Gauge 4: Tỷ lệ quá hạn -->
+                    <div class="gauge-item">
+                        <div class="gauge-ring-container">
+                            <svg width="80" height="80">
+                                <circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,0.05)" stroke-width="6" fill="none"/>
+                                <circle id="ring-overdue" cx="40" cy="40" r="32" stroke="var(--color-green)" stroke-width="6" fill="none" stroke-dasharray="201" stroke-dashoffset="201" style="transition: stroke-dashoffset 0.8s ease;"/>
+                            </svg>
+                            <span id="gauge-overdue-val" class="gauge-percent">0%</span>
+                        </div>
+                        <span class="gauge-label">Tỷ lệ quá hạn</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI SECTION -->
+        <div class="ai-grid">
+            <!-- Insights -->
+            <div class="glass-card blue-accent">
+                <div class="card-header-container">
+                    <h2 class="section-title">
+                        <svg class="svg-icon text-blue" viewBox="0 0 24 24"><path d="M21 10.12h-6.78l.96-4.6c.07-.31-.05-.63-.29-.82L14 3.79l-6.4 6.4c-.38.38-.6 1-.6 1.54v6c0 1.1.9 2 2 2h7.82c.79 0 1.5-.47 1.83-1.18l3.18-7.42c.11-.27.17-.55.17-.83v-1.5c0-.85-.68-1.51-1.53-1.51zM6 19v-9H3v9h3z"/></svg>
+                        PHẦN 9: NHẬN ĐỊNH ĐIỀU HÀNH
+                    </h2>
+                </div>
+                <div id="ai-insights-list" class="ai-list">
+                    <!-- Generated Dynamically -->
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="glass-card green-accent recs-card">
+                <div class="card-header-container">
+                    <h2 class="section-title">
+                        <svg class="svg-icon text-green" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        PHẦN 10: ĐỀ XUẤT ĐIỀU HÀNH CHO LÃNH ĐẠO UBND XÃ
+                    </h2>
+                </div>
+                <div id="ai-recs-list" class="ai-list">
+                    <!-- Generated Dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORICAL TREND VIEW (Toggled) -->
+    <div id="trend-view-container" class="trend-view-layout">
+        <div class="trend-charts-grid">
+            <!-- Trend Chart 1: Volume -->
+            <div class="glass-card blue-accent">
+                <div class="card-header-container">
+                    <h2 class="section-title">Khối Lượng Tiếp Nhận Và Giải Quyết Qua Các Tuần</h2>
+                </div>
+                <div style="height: 350px; position: relative; width: 100%;">
+                    <canvas id="trendVolumeChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Trend Chart 2: Online Rate -->
+            <div class="glass-card green-accent">
+                <div class="card-header-container">
+                    <h2 class="section-title">Biến Động Tỷ Lệ Hồ Sơ Trực Tuyến & Đúng Hạn (%)</h2>
+                </div>
+                <div style="height: 350px; position: relative; width: 100%;">
+                    <canvas id="trendRateChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- UPDATE DATA GUIDE & ADMIN PANEL -->
+    <div class="admin-section">
+        <h3 class="admin-title">
+            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6"/>
+                </svg>
+            QUẢN LÝ CẬP NHẬT DỮ LIỆU ĐỊNH KỲ HÀNG TUẦN
+        </h3>
+        <p class="admin-desc">
+            Để cập nhật dữ liệu hàng tuần cho Dashboard, lãnh đạo hoặc cán bộ phụ trách có thể nhấp vào nút dưới đây để xuất dữ liệu hiện tại, dán dữ liệu tuần mới vào, hoặc làm theo hướng dẫn chạy script tự động để chuyển đổi số liệu từ các file Excel thống kê của cơ quan một cách trực tiếp.
+        </p>
+        <div class="admin-btn-container">
+            <button class="view-btn" onclick="openDataModal()" style="border-color: var(--color-yellow); color: var(--color-yellow);">
+                <span>Xem & Cập Nhật CSDL JSON</span>
+            </button>
+            <div style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 8px;">
+                <span>(Hoặc chạy script: <code>python update_data.py</code> trong thư mục chứa file Excel mới để cập nhật tự động)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for JSON data -->
+    <div id="data-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Quản Lý Cơ Sở Dữ Liệu Dashboard</h4>
+                <button class="modal-close" onclick="closeDataModal()">&times;</button>
+            </div>
+            <p class="admin-desc" style="margin-bottom: 12px;">
+                Dữ liệu hiển thị bên dưới dạng chuỗi JSON của các tuần báo cáo. Bạn có thể dán dữ liệu tuần mới vào cuối danh sách này để bổ sung dữ liệu tuần.
+            </p>
+            <textarea id="json-textarea" class="json-textarea"></textarea>
+            <div style="display:flex; justify-content:flex-end; gap: 12px;">
+                <button class="view-btn" onclick="closeDataModal()">Hủy</button>
+                <button class="view-btn active" onclick="saveJsonData()">Lưu dữ liệu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMBEDDED DATA AND JS LOGIC -->
+    <script>
+        // Default historical data embedded
+        const embeddedData = [
+        {
+                "filename": "báo cáo tuần 5-4 đen 11-4.xlsx",
+                "date_range_raw": "Từ ngày 05 tháng 04 năm 2026 đến ngày 11 tháng 04 năm 2026",
+                "short_name": "Tuần 05/04 - 11/04/2026",
+                "totals": {
+                        "received": 402,
+                        "online": 320,
+                        "offline": 14,
+                        "prev": 68,
+                        "resolved": 314,
+                        "resolved_before": 314,
+                        "resolved_ontime": 0,
+                        "resolved_overdue": 0,
+                        "pending": 87,
+                        "pending_inhour": 87,
+                        "pending_overdue": 0,
+                        "online_rate": 95.8,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 20,
+                                "received_online": 5,
+                                "received_offline": 0,
+                                "received_prev": 15,
+                                "resolved_total": 3,
+                                "resolved_before": 3,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 17,
+                                "pending_inhour": 17,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 26,
+                                "received_online": 0,
+                                "received_offline": 5,
+                                "received_prev": 21,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 25,
+                                "pending_inhour": 25,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 273,
+                                "received_online": 273,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 270,
+                                "resolved_before": 270,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 3,
+                                "pending_inhour": 3,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 15,
+                                "received_online": 8,
+                                "received_offline": 0,
+                                "received_prev": 7,
+                                "resolved_total": 13,
+                                "resolved_before": 13,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 4,
+                                "received_online": 0,
+                                "received_offline": 4,
+                                "received_prev": 0,
+                                "resolved_total": 3,
+                                "resolved_before": 3,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đường bộ",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy  hoạch  đô thị  và  nông  thôn, kiến trúc",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 26,
+                                "received_online": 20,
+                                "received_offline": 0,
+                                "received_prev": 6,
+                                "resolved_total": 7,
+                                "resolved_before": 7,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 19,
+                                "pending_inhour": 19,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 35,
+                                "received_online": 13,
+                                "received_offline": 5,
+                                "received_prev": 17,
+                                "resolved_total": 15,
+                                "resolved_before": 15,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 19,
+                                "pending_inhour": 19,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Lưu thông hàng hóa trong nước",
+                                "received_total": 1,
+                                "received_online": 1,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 11-4 đen 18-4.xlsx",
+                "date_range_raw": "Từ ngày 11 tháng 04 năm 2026 đến ngày 18 tháng 04 năm 2026",
+                "short_name": "Tuần 11/04 - 18/04/2026",
+                "totals": {
+                        "received": 513,
+                        "online": 404,
+                        "offline": 15,
+                        "prev": 94,
+                        "resolved": 412,
+                        "resolved_before": 412,
+                        "resolved_ontime": 0,
+                        "resolved_overdue": 0,
+                        "pending": 101,
+                        "pending_inhour": 101,
+                        "pending_overdue": 0,
+                        "online_rate": 96.4,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 21,
+                                "received_online": 4,
+                                "received_offline": 0,
+                                "received_prev": 17,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 20,
+                                "pending_inhour": 20,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 28,
+                                "received_online": 0,
+                                "received_offline": 4,
+                                "received_prev": 24,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 27,
+                                "pending_inhour": 27,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 320,
+                                "received_online": 317,
+                                "received_offline": 0,
+                                "received_prev": 3,
+                                "resolved_total": 320,
+                                "resolved_before": 320,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 18,
+                                "received_online": 17,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 16,
+                                "resolved_before": 16,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 4,
+                                "received_online": 0,
+                                "received_offline": 3,
+                                "received_prev": 1,
+                                "resolved_total": 3,
+                                "resolved_before": 3,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy  hoạch  đô thị  và  nông  thôn, kiến trúc",
+                                "received_total": 6,
+                                "received_online": 6,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 6,
+                                "pending_inhour": 6,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 38,
+                                "received_online": 19,
+                                "received_offline": 0,
+                                "received_prev": 19,
+                                "resolved_total": 15,
+                                "resolved_before": 15,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 23,
+                                "pending_inhour": 23,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 25,
+                                "received_online": 5,
+                                "received_offline": 1,
+                                "received_prev": 19,
+                                "resolved_total": 13,
+                                "resolved_before": 13,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 12,
+                                "pending_inhour": 12,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Người có công",
+                                "received_total": 5,
+                                "received_online": 4,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 5,
+                                "pending_inhour": 5,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Lưu thông hàng hóa trong nước",
+                                "received_total": 2,
+                                "received_online": 1,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 46,
+                                "received_online": 31,
+                                "received_offline": 7,
+                                "received_prev": 8,
+                                "resolved_total": 43,
+                                "resolved_before": 43,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 3,
+                                "pending_inhour": 3,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 19-4 đen 24-4.xlsx",
+                "date_range_raw": "Từ ngày 19 tháng 04 năm 2026 đến ngày 24 tháng 04 năm 2026",
+                "short_name": "Tuần 19/04 - 24/04/2026",
+                "totals": {
+                        "received": 417,
+                        "online": 306,
+                        "offline": 13,
+                        "prev": 98,
+                        "resolved": 335,
+                        "resolved_before": 335,
+                        "resolved_ontime": 0,
+                        "resolved_overdue": 0,
+                        "pending": 82,
+                        "pending_inhour": 82,
+                        "pending_overdue": 0,
+                        "online_rate": 95.9,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 33,
+                                "received_online": 13,
+                                "received_offline": 0,
+                                "received_prev": 20,
+                                "resolved_total": 26,
+                                "resolved_before": 26,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 7,
+                                "pending_inhour": 7,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 25,
+                                "received_online": 0,
+                                "received_offline": 4,
+                                "received_prev": 21,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 24,
+                                "pending_inhour": 24,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 209,
+                                "received_online": 209,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 209,
+                                "resolved_before": 209,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 22,
+                                "received_online": 21,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 22,
+                                "resolved_before": 22,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 4,
+                                "received_online": 0,
+                                "received_offline": 3,
+                                "received_prev": 1,
+                                "resolved_total": 3,
+                                "resolved_before": 3,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Lưu thông hàng hóa trong nước",
+                                "received_total": 2,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 2,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 24,
+                                "received_online": 9,
+                                "received_offline": 3,
+                                "received_prev": 12,
+                                "resolved_total": 8,
+                                "resolved_before": 8,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 16,
+                                "pending_inhour": 16,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Người có công",
+                                "received_total": 5,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 5,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 4,
+                                "pending_inhour": 4,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đường bộ",
+                                "received_total": 1,
+                                "received_online": 1,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy  hoạch  đô thị  và  nông  thôn, kiến trúc",
+                                "received_total": 9,
+                                "received_online": 3,
+                                "received_offline": 0,
+                                "received_prev": 6,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 8,
+                                "pending_inhour": 8,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 37,
+                                "received_online": 14,
+                                "received_offline": 0,
+                                "received_prev": 23,
+                                "resolved_total": 18,
+                                "resolved_before": 18,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 19,
+                                "pending_inhour": 19,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 46,
+                                "received_online": 36,
+                                "received_offline": 3,
+                                "received_prev": 7,
+                                "resolved_total": 44,
+                                "resolved_before": 44,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 2 đến 6-4.xlsx",
+                "date_range_raw": "Từ ngày 02/05/2026 đến 06/05/2026",
+                "short_name": "Tuần 02/05 - 06/05/2026",
+                "totals": {
+                        "received": 72,
+                        "online": 22,
+                        "offline": 32,
+                        "prev": 48,
+                        "resolved": 12,
+                        "resolved_before": 10,
+                        "resolved_ontime": 2,
+                        "resolved_overdue": 0,
+                        "pending": 58,
+                        "pending_inhour": 58,
+                        "pending_overdue": 0,
+                        "online_rate": 40.7,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 18,
+                                "received_online": 11,
+                                "received_offline": 0,
+                                "received_prev": 7,
+                                "resolved_total": 2,
+                                "resolved_before": 2,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 16,
+                                "pending_inhour": 16,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 27,
+                                "received_online": 6,
+                                "received_offline": 32,
+                                "received_prev": 19,
+                                "resolved_total": 8,
+                                "resolved_before": 6,
+                                "resolved_ontime": 2,
+                                "resolved_overdue": 0,
+                                "pending_total": 19,
+                                "pending_inhour": 19,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Người có công",
+                                "received_total": 2,
+                                "received_online": 1,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Lao động, tiền lương và bảo hiểm xã hội",
+                                "received_total": 2,
+                                "received_online": 1,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Lưu thông hàng hóa trong nước",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 19,
+                                "received_online": 3,
+                                "received_offline": 0,
+                                "received_prev": 16,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 19,
+                                "pending_inhour": 19,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy  hoạch  đô thị  và  nông  thôn, kiến trúc",
+                                "received_total": 3,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 3,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 3,
+                                "pending_inhour": 3,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 9-5 đen 15-5.xlsx",
+                "date_range_raw": "Từ ngày 09 tháng 05 năm 2026 đến ngày 15 tháng 05 năm 2026",
+                "short_name": "Tuần 09/05 - 15/05/2026",
+                "totals": {
+                        "received": 614,
+                        "online": 458,
+                        "offline": 29,
+                        "prev": 127,
+                        "resolved": 501,
+                        "resolved_before": 501,
+                        "resolved_ontime": 0,
+                        "resolved_overdue": 0,
+                        "pending": 113,
+                        "pending_inhour": 113,
+                        "pending_overdue": 0,
+                        "online_rate": 94.0,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 53,
+                                "received_online": 15,
+                                "received_offline": 2,
+                                "received_prev": 36,
+                                "resolved_total": 7,
+                                "resolved_before": 7,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 46,
+                                "pending_inhour": 46,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 37,
+                                "received_online": 0,
+                                "received_offline": 4,
+                                "received_prev": 33,
+                                "resolved_total": 5,
+                                "resolved_before": 5,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 32,
+                                "pending_inhour": 32,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 381,
+                                "received_online": 363,
+                                "received_offline": 0,
+                                "received_prev": 18,
+                                "resolved_total": 381,
+                                "resolved_before": 381,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 18,
+                                "received_online": 17,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 16,
+                                "resolved_before": 16,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 5,
+                                "received_online": 0,
+                                "received_offline": 3,
+                                "received_prev": 2,
+                                "resolved_total": 5,
+                                "resolved_before": 5,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy hoạch đô thị và nông thôn, kiến trúc",
+                                "received_total": 5,
+                                "received_online": 5,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 4,
+                                "pending_inhour": 4,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 29,
+                                "received_online": 10,
+                                "received_offline": 0,
+                                "received_prev": 19,
+                                "resolved_total": 17,
+                                "resolved_before": 17,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 12,
+                                "pending_inhour": 12,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Người có công",
+                                "received_total": 2,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 2,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Lưu thông hàng hóa trong nước",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 83,
+                                "received_online": 48,
+                                "received_offline": 20,
+                                "received_prev": 15,
+                                "resolved_total": 68,
+                                "resolved_before": 68,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 15,
+                                "pending_inhour": 15,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 16-5 đen 22-5.xlsx",
+                "date_range_raw": "Từ ngày 16 tháng 05 năm 2026 đến ngày 22 tháng 05 năm 2026",
+                "short_name": "Tuần 16/05 - 22/05/2026",
+                "totals": {
+                        "received": 532,
+                        "online": 390,
+                        "offline": 31,
+                        "prev": 111,
+                        "resolved": 436,
+                        "resolved_before": 435,
+                        "resolved_ontime": 1,
+                        "resolved_overdue": 0,
+                        "pending": 96,
+                        "pending_inhour": 96,
+                        "pending_overdue": 0,
+                        "online_rate": 92.6,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 66,
+                                "received_online": 13,
+                                "received_offline": 7,
+                                "received_prev": 46,
+                                "resolved_total": 37,
+                                "resolved_before": 36,
+                                "resolved_ontime": 1,
+                                "resolved_overdue": 0,
+                                "pending_total": 29,
+                                "pending_inhour": 29,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 35,
+                                "received_online": 3,
+                                "received_offline": 2,
+                                "received_prev": 30,
+                                "resolved_total": 2,
+                                "resolved_before": 2,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 33,
+                                "pending_inhour": 33,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 297,
+                                "received_online": 297,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 287,
+                                "resolved_before": 287,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 10,
+                                "pending_inhour": 10,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 29,
+                                "received_online": 27,
+                                "received_offline": 0,
+                                "received_prev": 2,
+                                "resolved_total": 26,
+                                "resolved_before": 26,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 3,
+                                "pending_inhour": 3,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 6,
+                                "received_online": 0,
+                                "received_offline": 6,
+                                "received_prev": 0,
+                                "resolved_total": 5,
+                                "resolved_before": 5,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy hoạch đô thị và nông thôn, kiến trúc",
+                                "received_total": 8,
+                                "received_online": 4,
+                                "received_offline": 0,
+                                "received_prev": 4,
+                                "resolved_total": 4,
+                                "resolved_before": 4,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 4,
+                                "pending_inhour": 4,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 18,
+                                "received_online": 6,
+                                "received_offline": 0,
+                                "received_prev": 12,
+                                "resolved_total": 12,
+                                "resolved_before": 12,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 6,
+                                "pending_inhour": 6,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Người có công",
+                                "received_total": 2,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 2,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 71,
+                                "received_online": 40,
+                                "received_offline": 16,
+                                "received_prev": 15,
+                                "resolved_total": 62,
+                                "resolved_before": 62,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 9,
+                                "pending_inhour": 9,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 23-5 đen 29-5.xlsx",
+                "date_range_raw": "Từ ngày 23 tháng 05 năm 2026 đến ngày 29 tháng 05 năm 2026",
+                "short_name": "Tuần 23/05 - 29/05/2026",
+                "totals": {
+                        "received": 541,
+                        "online": 408,
+                        "offline": 37,
+                        "prev": 96,
+                        "resolved": 456,
+                        "resolved_before": 456,
+                        "resolved_ontime": 0,
+                        "resolved_overdue": 0,
+                        "pending": 85,
+                        "pending_inhour": 85,
+                        "pending_overdue": 0,
+                        "online_rate": 91.7,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 53,
+                                "received_online": 15,
+                                "received_offline": 9,
+                                "received_prev": 29,
+                                "resolved_total": 24,
+                                "resolved_before": 24,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 29,
+                                "pending_inhour": 29,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 38,
+                                "received_online": 2,
+                                "received_offline": 3,
+                                "received_prev": 33,
+                                "resolved_total": 7,
+                                "resolved_before": 7,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 31,
+                                "pending_inhour": 31,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 294,
+                                "received_online": 284,
+                                "received_offline": 0,
+                                "received_prev": 10,
+                                "resolved_total": 294,
+                                "resolved_before": 294,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 97,
+                                "received_online": 66,
+                                "received_offline": 19,
+                                "received_prev": 12,
+                                "resolved_total": 86,
+                                "resolved_before": 86,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 11,
+                                "pending_inhour": 11,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 7,
+                                "received_online": 0,
+                                "received_offline": 6,
+                                "received_prev": 1,
+                                "resolved_total": 7,
+                                "resolved_before": 7,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy hoạch đô thị và nông thôn, kiến trúc",
+                                "received_total": 7,
+                                "received_online": 3,
+                                "received_offline": 0,
+                                "received_prev": 4,
+                                "resolved_total": 5,
+                                "resolved_before": 5,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 18,
+                                "received_online": 12,
+                                "received_offline": 0,
+                                "received_prev": 6,
+                                "resolved_total": 8,
+                                "resolved_before": 8,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 10,
+                                "pending_inhour": 10,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Người có công",
+                                "received_total": 3,
+                                "received_online": 2,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Thành lập và hoạt động của hộ kinh doanh",
+                                "received_total": 24,
+                                "received_online": 24,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 24,
+                                "resolved_before": 24,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 6-6 đen 12-6.xlsx",
+                "date_range_raw": "Từ ngày 06 tháng 6 năm 2026 đến ngày 12 tháng 06 năm 2026",
+                "short_name": "Tuần 06/06 - 12/06/2026",
+                "totals": {
+                        "received": 597,
+                        "online": 473,
+                        "offline": 17,
+                        "prev": 107,
+                        "resolved": 504,
+                        "resolved_before": 503,
+                        "resolved_ontime": 0,
+                        "resolved_overdue": 1,
+                        "pending": 93,
+                        "pending_inhour": 93,
+                        "pending_overdue": 0,
+                        "online_rate": 96.5,
+                        "ontime_rate": 99.8
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 49,
+                                "received_online": 25,
+                                "received_offline": 1,
+                                "received_prev": 23,
+                                "resolved_total": 22,
+                                "resolved_before": 22,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 27,
+                                "pending_inhour": 27,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 35,
+                                "received_online": 0,
+                                "received_offline": 7,
+                                "received_prev": 28,
+                                "resolved_total": 2,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 1,
+                                "pending_total": 33,
+                                "pending_inhour": 33,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 110,
+                                "received_online": 85,
+                                "received_offline": 7,
+                                "received_prev": 18,
+                                "resolved_total": 100,
+                                "resolved_before": 100,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 10,
+                                "pending_inhour": 10,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 1,
+                                "received_prev": 0,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Nuôi con nuôi",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 1,
+                                "received_prev": 0,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Người có công",
+                                "received_total": 5,
+                                "received_online": 1,
+                                "received_offline": 0,
+                                "received_prev": 4,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 4,
+                                "pending_inhour": 4,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy hoạch đô thị và nông thôn, kiến trúc",
+                                "received_total": 12,
+                                "received_online": 3,
+                                "received_offline": 0,
+                                "received_prev": 9,
+                                "resolved_total": 10,
+                                "resolved_before": 10,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 34,
+                                "received_online": 17,
+                                "received_offline": 0,
+                                "received_prev": 17,
+                                "resolved_total": 26,
+                                "resolved_before": 26,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 8,
+                                "pending_inhour": 8,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 317,
+                                "received_online": 317,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 317,
+                                "resolved_before": 317,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "hộ kinh doanh",
+                                "received_total": 33,
+                                "received_online": 25,
+                                "received_offline": 0,
+                                "received_prev": 8,
+                                "resolved_total": 25,
+                                "resolved_before": 25,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 8,
+                                "pending_inhour": 8,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 13-6 đen 19-6.xlsx",
+                "date_range_raw": "Từ ngày 13 tháng 6 năm 2026 đến ngày 19 tháng 06 năm 2026",
+                "short_name": "Tuần 13/06 - 19/06/2026",
+                "totals": {
+                        "received": 561,
+                        "online": 467,
+                        "offline": 16,
+                        "prev": 78,
+                        "resolved": 477,
+                        "resolved_before": 477,
+                        "resolved_ontime": 0,
+                        "resolved_overdue": 0,
+                        "pending": 84,
+                        "pending_inhour": 84,
+                        "pending_overdue": 0,
+                        "online_rate": 96.7,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 35,
+                                "received_online": 9,
+                                "received_offline": 0,
+                                "received_prev": 26,
+                                "resolved_total": 6,
+                                "resolved_before": 6,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 29,
+                                "pending_inhour": 29,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 35,
+                                "received_online": 3,
+                                "received_offline": 5,
+                                "received_prev": 27,
+                                "resolved_total": 5,
+                                "resolved_before": 5,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 30,
+                                "pending_inhour": 30,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 75,
+                                "received_online": 62,
+                                "received_offline": 3,
+                                "received_prev": 10,
+                                "resolved_total": 68,
+                                "resolved_before": 68,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 7,
+                                "pending_inhour": 7,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 4,
+                                "received_online": 0,
+                                "received_offline": 4,
+                                "received_prev": 0,
+                                "resolved_total": 2,
+                                "resolved_before": 2,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Nuôi con nuôi",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Người có công",
+                                "received_total": 6,
+                                "received_online": 2,
+                                "received_offline": 0,
+                                "received_prev": 4,
+                                "resolved_total": 3,
+                                "resolved_before": 3,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 3,
+                                "pending_inhour": 3,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy hoạch đô thị và nông thôn, kiến trúc",
+                                "received_total": 4,
+                                "received_online": 2,
+                                "received_offline": 0,
+                                "received_prev": 2,
+                                "resolved_total": 3,
+                                "resolved_before": 3,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 13,
+                                "received_online": 5,
+                                "received_offline": 0,
+                                "received_prev": 8,
+                                "resolved_total": 9,
+                                "resolved_before": 9,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 4,
+                                "pending_inhour": 4,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 364,
+                                "received_online": 360,
+                                "received_offline": 4,
+                                "received_prev": 0,
+                                "resolved_total": 364,
+                                "resolved_before": 364,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ kinh doanh",
+                                "received_total": 24,
+                                "received_online": 24,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 17,
+                                "resolved_before": 17,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 7,
+                                "pending_inhour": 7,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 20-6 đen 26-6.xlsx",
+                "date_range_raw": "Từ ngày 20 tháng 6 năm 2026 đến ngày 26 tháng 06 năm 2026",
+                "short_name": "Tuần 20/06 - 26/06/2026",
+                "totals": {
+                        "received": 445,
+                        "online": 362,
+                        "offline": 15,
+                        "prev": 68,
+                        "resolved": 357,
+                        "resolved_before": 357,
+                        "resolved_ontime": 0,
+                        "resolved_overdue": 0,
+                        "pending": 88,
+                        "pending_inhour": 88,
+                        "pending_overdue": 0,
+                        "online_rate": 96.0,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 28,
+                                "received_online": 11,
+                                "received_offline": 1,
+                                "received_prev": 16,
+                                "resolved_total": 9,
+                                "resolved_before": 9,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 19,
+                                "pending_inhour": 19,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 35,
+                                "received_online": 4,
+                                "received_offline": 2,
+                                "received_prev": 29,
+                                "resolved_total": 6,
+                                "resolved_before": 6,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 29,
+                                "pending_inhour": 29,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 76,
+                                "received_online": 61,
+                                "received_offline": 8,
+                                "received_prev": 7,
+                                "resolved_total": 67,
+                                "resolved_before": 67,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 9,
+                                "pending_inhour": 9,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Nuôi con nuôi",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 4,
+                                "received_online": 0,
+                                "received_offline": 4,
+                                "received_prev": 0,
+                                "resolved_total": 4,
+                                "resolved_before": 4,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Người có công",
+                                "received_total": 2,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 2,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 2,
+                                "pending_inhour": 2,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đường bộ",
+                                "received_total": 1,
+                                "received_online": 1,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy hoạch đô thị và nông thôn, kiến trúc",
+                                "received_total": 5,
+                                "received_online": 4,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 5,
+                                "pending_inhour": 5,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 12,
+                                "received_online": 8,
+                                "received_offline": 0,
+                                "received_prev": 4,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 12,
+                                "pending_inhour": 12,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 249,
+                                "received_online": 249,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 249,
+                                "resolved_before": 249,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ kinh doanh",
+                                "received_total": 32,
+                                "received_online": 24,
+                                "received_offline": 0,
+                                "received_prev": 8,
+                                "resolved_total": 22,
+                                "resolved_before": 22,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 10,
+                                "pending_inhour": 10,
+                                "pending_overdue": 0
+                        }
+                ]
+        },
+        {
+                "filename": "báo cáo tuần 27-6 đen 3-7.xlsx",
+                "date_range_raw": "Từ ngày 27 tháng 6 năm 2026 đến ngày 03 tháng 7 năm 2026",
+                "short_name": "Tuần 27/06 - 03/07/2026",
+                "totals": {
+                        "received": 553,
+                        "online": 467,
+                        "offline": 6,
+                        "prev": 80,
+                        "resolved": 468,
+                        "resolved_before": 466,
+                        "resolved_ontime": 2,
+                        "resolved_overdue": 0,
+                        "pending": 85,
+                        "pending_inhour": 85,
+                        "pending_overdue": 0,
+                        "online_rate": 98.7,
+                        "ontime_rate": 100.0
+                },
+                "details": [
+                        {
+                                "field": "Bảo trợ xã hội",
+                                "received_total": 29,
+                                "received_online": 8,
+                                "received_offline": 2,
+                                "received_prev": 19,
+                                "resolved_total": 15,
+                                "resolved_before": 13,
+                                "resolved_ontime": 2,
+                                "resolved_overdue": 0,
+                                "pending_total": 14,
+                                "pending_inhour": 14,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đất đai",
+                                "received_total": 30,
+                                "received_online": 6,
+                                "received_offline": 1,
+                                "received_prev": 23,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 29,
+                                "pending_inhour": 29,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ tịch",
+                                "received_total": 65,
+                                "received_online": 54,
+                                "received_offline": 2,
+                                "received_prev": 9,
+                                "resolved_total": 57,
+                                "resolved_before": 57,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 8,
+                                "pending_inhour": 8,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Nuôi con nuôi",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đăng ký, quản lý cư trú",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 1,
+                                "received_prev": 0,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Đường bộ",
+                                "received_total": 1,
+                                "received_online": 0,
+                                "received_offline": 0,
+                                "received_prev": 1,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Quy hoạch đô thị và nông thôn, kiến trúc",
+                                "received_total": 7,
+                                "received_online": 2,
+                                "received_offline": 0,
+                                "received_prev": 5,
+                                "resolved_total": 4,
+                                "resolved_before": 4,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 3,
+                                "pending_inhour": 3,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hoạt động xây dựng",
+                                "received_total": 18,
+                                "received_online": 6,
+                                "received_offline": 0,
+                                "received_prev": 12,
+                                "resolved_total": 5,
+                                "resolved_before": 5,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 13,
+                                "pending_inhour": 13,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Chứng thực",
+                                "received_total": 353,
+                                "received_online": 353,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 353,
+                                "resolved_before": 353,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hộ kinh doanh",
+                                "received_total": 46,
+                                "received_online": 36,
+                                "received_offline": 0,
+                                "received_prev": 10,
+                                "resolved_total": 30,
+                                "resolved_before": 30,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 16,
+                                "pending_inhour": 16,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Giải quyết chế độ trợ cấp thờ cúng liệt sĩ",
+                                "received_total": 1,
+                                "received_online": 1,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 1,
+                                "resolved_before": 1,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 0,
+                                "pending_inhour": 0,
+                                "pending_overdue": 0
+                        },
+                        {
+                                "field": "Hưởng trợ cấp khi người có công đang hưởng trợ cấp ưu đãi từ trần",
+                                "received_total": 1,
+                                "received_online": 1,
+                                "received_offline": 0,
+                                "received_prev": 0,
+                                "resolved_total": 0,
+                                "resolved_before": 0,
+                                "resolved_ontime": 0,
+                                "resolved_overdue": 0,
+                                "pending_total": 1,
+                                "pending_inhour": 1,
+                                "pending_overdue": 0
+                        }
+                ]
+        }
+];
+        
+        let dashboardData = [];
+        
+        // Try to load from external data.js, fallback to embedded data
+        if (typeof communeDashboardData !== 'undefined') {
+            dashboardData = communeDashboardData;
+            console.log('Loaded data from data.js');
+        } else {
+            dashboardData = embeddedData;
+            console.log('Loaded embedded data');
+        }
+
+        // Global Chart instances
+        let sourceChart = null;
+        let pendingChart = null;
+        let trendVolumeChart = null;
+        let trendRateChart = null;
+        
+        let isTrendView = false;
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            initWeekSelector();
+            
+            // Default to latest week
+            if (dashboardData.length > 0) {
+                const latestWeekIndex = dashboardData.length - 1;
+                document.getElementById('week-selector').value = latestWeekIndex;
+                updateDashboard(latestWeekIndex);
+            }
+            
+            // Trend toggle event
+            document.getElementById('toggle-trend-btn').addEventListener('click', toggleTrendView);
+            
+            // Render background lines once loaded
+            setTimeout(drawWorkflowLines, 500);
+            window.addEventListener('resize', drawWorkflowLines);
+        });
+
+        function initWeekSelector() {
+            const selector = document.getElementById('week-selector');
+            selector.innerHTML = '';
+            dashboardData.forEach((w, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = w.short_name;
+                selector.appendChild(opt);
+            });
+        }
+
+        function changeWeek(index) {
+            if (isTrendView) {
+                toggleTrendView(); // Return to weekly view if they select a week
+            }
+            updateDashboard(parseInt(index));
+        }
+
+        function toggleTrendView() {
+            isTrendView = !isTrendView;
+            const btn = document.getElementById('toggle-trend-btn');
+            const weeklyView = document.getElementById('weekly-view-container');
+            const trendView = document.getElementById('trend-view-container');
+            const selector = document.getElementById('week-selector');
+            const mainTitle = document.getElementById('dashboard-main-title');
+            
+            if (isTrendView) {
+                btn.classList.add('active');
+                btn.querySelector('span').textContent = 'Xem Chi Tiết Tuần';
+                weeklyView.style.display = 'none';
+                trendView.style.display = 'grid';
+                selector.style.opacity = '0.5';
+                selector.style.pointerEvents = 'none';
+                mainTitle.textContent = 'Xu Hướng Giải Quyết TTHC Xã Bình Mỹ - Toàn Kỳ Báo Cáo';
+                renderTrendCharts();
+            } else {
+                btn.classList.remove('active');
+                btn.querySelector('span').textContent = 'Xem Xu Hướng';
+                weeklyView.style.display = 'block';
+                trendView.style.display = 'none';
+                selector.style.opacity = '1';
+                selector.style.pointerEvents = 'auto';
+                mainTitle.textContent = 'Trung tâm Phục vụ Hành chính công xã Bình Mỹ';
+                updateDashboard(parseInt(selector.value));
+            }
+        }
+
+        function updateDashboard(index) {
+            const data = dashboardData[index];
+            if (!data) return;
+
+            const t = data.totals;
+
+            // Update KPI Card Numbers
+            document.getElementById('kpi-received').textContent = t.received;
+            document.getElementById('kpi-received-new').textContent = t.received - t.prev;
+            document.getElementById('kpi-received-prev').textContent = t.prev;
+            
+            document.getElementById('kpi-resolved').textContent = t.resolved;
+            document.getElementById('kpi-resolved-before').textContent = t.resolved_before;
+            document.getElementById('kpi-resolved-ontime').textContent = t.resolved_ontime;
+            document.getElementById('kpi-resolved-overdue').textContent = t.resolved_overdue;
+            if (t.resolved_overdue > 0) {
+                document.getElementById('kpi-resolved-overdue').className = 'text-red font-bold';
+            } else {
+                document.getElementById('kpi-resolved-overdue').className = '';
+            }
+            
+            document.getElementById('kpi-pending').textContent = t.pending;
+            document.getElementById('kpi-pending-inhour').textContent = t.pending_inhour;
+            document.getElementById('kpi-pending-overdue').textContent = t.pending_overdue;
+            
+            document.getElementById('kpi-online-rate').textContent = t.online_rate + '%';
+            document.getElementById('kpi-ontime-rate').textContent = t.ontime_rate + '%';
+            
+            const resolveRate = ((t.resolved / t.received) * 100).toFixed(1);
+            document.getElementById('kpi-resolve-rate').textContent = resolveRate + '%';
+
+            // Change KPI Badge styling based on thresholds
+            updateKPIStyleBadges(t);
+
+            // Update SVG workflow nodes
+            document.getElementById('node-prev').textContent = t.prev;
+            document.getElementById('node-new').textContent = t.received - t.prev;
+            document.getElementById('node-new-online').textContent = t.online;
+            document.getElementById('node-new-offline').textContent = t.offline;
+            document.getElementById('node-total').textContent = t.received;
+            document.getElementById('node-resolved').textContent = t.resolved;
+            document.getElementById('node-resolved-before').textContent = t.resolved_before;
+            document.getElementById('node-resolved-ontime').textContent = t.resolved_ontime;
+            document.getElementById('node-resolved-overdue').textContent = t.resolved_overdue;
+            document.getElementById('node-pending').textContent = t.pending;
+            document.getElementById('node-pending-inhour').textContent = t.pending_inhour;
+            document.getElementById('node-pending-overdue').textContent = t.pending_overdue;
+
+            // DX rating card block
+            document.getElementById('dx-online-val').textContent = t.online_rate + '%';
+            let dxRating = 'Rất tốt';
+            let dxBadgeClass = 'bg-green-trans';
+            if (t.online_rate >= 90) {
+                dxRating = 'Rất Tốt';
+                dxBadgeClass = 'bg-green-trans text-green';
+            } else if (t.online_rate >= 80) {
+                dxRating = 'Tốt';
+                dxBadgeClass = 'bg-green-trans text-green';
+            } else if (t.online_rate >= 60) {
+                dxRating = 'Trung bình';
+                dxBadgeClass = 'bg-yellow-trans text-yellow';
+            } else {
+                dxRating = 'Cần cải thiện';
+                dxBadgeClass = 'bg-red-trans text-red';
+            }
+            const ratingBadge = document.getElementById('dx-rating-badge');
+            ratingBadge.textContent = dxRating;
+            ratingBadge.className = 'dx-rating-badge ' + dxBadgeClass;
+
+            // Render Charts
+            renderSourceChart(t);
+            renderPendingChart(data.details);
+            renderFieldBars(data.details, t.received);
+            renderHeatmap(data.details);
+            renderGauges(t, resolveRate);
+
+            // Generate AI text insights & recommendations
+            const aiText = generateAIText(data);
+            renderAILists(aiText.insights, aiText.recs);
+
+            // Draw flow lines
+            setTimeout(drawWorkflowLines, 100);
+        }
+
+        function updateKPIStyleBadges(t) {
+            // Online Rate badge styling
+            const onlineBadge = document.getElementById('kpi-online-badge');
+            const rateCardBlock = document.getElementById('rate-card-block');
+            
+            if (t.online_rate >= 90) {
+                onlineBadge.className = 'kpi-badge bg-green-trans';
+                rateCardBlock.className = 'glass-card kpi-card green-accent';
+            } else if (t.online_rate >= 75) {
+                onlineBadge.className = 'kpi-badge bg-blue-trans';
+                rateCardBlock.className = 'glass-card kpi-card blue-accent';
+            } else if (t.online_rate >= 60) {
+                onlineBadge.className = 'kpi-badge bg-yellow-trans';
+                rateCardBlock.className = 'glass-card kpi-card yellow-accent';
+            } else {
+                onlineBadge.className = 'kpi-badge bg-red-trans';
+                rateCardBlock.className = 'glass-card kpi-card red-accent';
+            }
+
+            // Pending overdue styling
+            const pendingOverdue = document.getElementById('kpi-pending-overdue');
+            const pendingBadge = document.getElementById('kpi-pending-badge');
+            if (t.pending_overdue > 0) {
+                pendingOverdue.className = 'text-red font-bold';
+                pendingBadge.className = 'kpi-badge bg-red-trans';
+                pendingBadge.textContent = 'Cảnh báo ' + t.pending_overdue + ' trễ';
+            } else {
+                pendingOverdue.className = 'text-green';
+                pendingBadge.className = 'kpi-badge bg-yellow-trans';
+                pendingBadge.textContent = 'Trong hạn';
+            }
+        }
+
+        // Draw Sankey-like SVG flow lines connecting nodes
+        function drawWorkflowLines() {
+            const canvas = document.getElementById('workflow-canvas');
+            if (!canvas) return;
+            canvas.innerHTML = ''; // Clear lines
+            
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            
+            const nodes = document.querySelectorAll('.flow-node-box');
+            if (nodes.length < 5) return;
+            
+            const pRect = canvas.getBoundingClientRect();
+            
+            const getCenterRight = (el) => {
+                const r = el.getBoundingClientRect();
+                return { x: r.right - pRect.left, y: r.top - pRect.top + r.height/2 };
+            };
+            const getCenterLeft = (el) => {
+                const r = el.getBoundingClientRect();
+                return { x: r.left - pRect.left, y: r.top - pRect.top + r.height/2 };
+            };
+            
+            const cPrev = getCenterRight(nodes[0]);
+            const cNew = getCenterRight(nodes[1]);
+            const cTotalL = getCenterLeft(nodes[2]);
+            const cTotalR = getCenterRight(nodes[2]);
+            const cResolved = getCenterLeft(nodes[3]);
+            const cPending = getCenterLeft(nodes[4]);
+            
+            // Draw path curve from p1 to p2
+            const drawCurve = (p1, p2, color, glow) => {
+                const midX = (p1.x + p2.x) / 2;
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const d = `M ${p1.x} ${p1.y} C ${midX} ${p1.y}, ${midX} ${p2.y}, ${p2.x} ${p2.y}`;
+                path.setAttribute('d', d);
+                path.setAttribute('class', 'workflow-line');
+                path.setAttribute('stroke', color);
+                if (glow) {
+                    path.setAttribute('style', `filter: drop-shadow(0 0 4px ${color});`);
+                }
+                canvas.appendChild(path);
+            };
+            
+            // Draw connections
+            drawCurve(cPrev, cTotalL, 'var(--color-blue)', true);
+            drawCurve(cNew, cTotalL, 'var(--color-blue)', true);
+            drawCurve(cTotalR, cResolved, 'var(--color-green)', true);
+            drawCurve(cTotalR, cPending, 'var(--color-yellow)', true);
+        }
+
+        // Render reception sources donut chart
+        function renderSourceChart(totals) {
+            const ctx = document.getElementById('sourceChart').getContext('2d');
+            
+            if (sourceChart) {
+                sourceChart.destroy();
+            }
+            
+            sourceChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Trực tuyến', 'Trực tiếp, Bưu chính'],
+                    datasets: [{
+                        data: [totals.online, totals.offline],
+                        backgroundColor: ['#10b981', '#3b82f6'],
+                        borderColor: '#0d1426',
+                        borderWidth: 2,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.raw;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const pct = ((val / total) * 100).toFixed(1);
+                                    return ` ${context.label}: ${val} hồ sơ (${pct}%)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        // Render bar chart for pending files
+        function renderPendingChart(details) {
+            const ctx = document.getElementById('pendingChart').getContext('2d');
+            
+            if (pendingChart) {
+                pendingChart.destroy();
+            }
+
+            // Extract sectors with pending files
+            const pendingFields = details.filter(r => r.pending_total > 0)
+                .sort((a, b) => b.pending_total - a.pending_total);
+            
+            const labels = pendingFields.map(r => r.field.length > 18 ? r.field.substring(0, 15) + '...' : r.field);
+            const dataVals = pendingFields.map(r => r.pending_total);
+            
+            pendingChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels.length > 0 ? labels : ['Không có hồ sơ đang xử lý'],
+                    datasets: [{
+                        label: 'Hồ sơ đang xử lý trong hạn',
+                        data: dataVals.length > 0 ? dataVals : [0],
+                        backgroundColor: '#3b82f6',
+                        borderColor: '#3b82f6',
+                        borderWidth: 1,
+                        borderRadius: 6,
+                        barThickness: 20,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#9ca3af', stepSize: 5 }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9ca3af', font: { size: 8 }}
+                        }
+                    }
+                }
+            });
+        }
+
+        // Render custom horizontal bar chart for fields (Part 3)
+        function renderFieldBars(details, totalReceived) {
+            const listContainer = document.getElementById('fields-bar-list');
+            listContainer.innerHTML = '';
+            
+            // Sort by received_total descending
+            const sorted = [...details].sort((a, b) => b.received_total - a.received_total);
+            
+            sorted.forEach((item, index) => {
+                const isTop5 = index < 5;
+                const pct = totalReceived > 0 ? (item.received_total / totalReceived * 100).toFixed(1) : 0;
+                
+                const barItem = document.createElement('div');
+                barItem.className = `custom-bar-item ${isTop5 ? 'top-highlight' : ''}`;
+                
+                let badgeHtml = '';
+                if (isTop5) {
+                    badgeHtml = `<span class="top-badge">TOP ${index + 1}</span>`;
+                }
+                
+                barItem.innerHTML = `
+                    <div class="custom-bar-info">
+                        <span class="custom-bar-name">${item.field} ${badgeHtml}</span>
+                        <span class="custom-bar-val">${item.received_total} hồ sơ (${pct}%)</span>
+                    </div>
+                    <div class="custom-bar-track">
+                        <div class="custom-bar-fill" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                listContainer.appendChild(barItem);
+            });
+        }
+
+        // Render Heatmap (Part 8)
+        function renderHeatmap(details) {
+            const tbody = document.getElementById('heatmap-tbody');
+            tbody.innerHTML = '';
+            
+            const sorted = [...details].sort((a, b) => b.received_total - a.received_total);
+            
+            sorted.forEach(r => {
+                const totalInPeriod = r.received_online + r.received_offline;
+                const onlineRate = totalInPeriod > 0 ? (r.received_online / totalInPeriod * 100) : 0;
+                const onlineRateText = totalInPeriod > 0 ? onlineRate.toFixed(0) + '%' : 'N/A';
+                
+                const pressureScore = r.received_total * 0.4 + r.pending_total * 0.6;
+                let pressureText = 'Bình thường';
+                let pressureColor = 'var(--color-blue)';
+                let pressureBg = 'rgba(59, 130, 246, 0.15)';
+                
+                if (pressureScore > 50) {
+                    pressureText = 'Áp lực cao';
+                    pressureColor = 'var(--color-red)';
+                    pressureBg = 'rgba(239, 68, 68, 0.2)';
+                } else if (pressureScore > 20) {
+                    pressureText = 'Theo dõi sát';
+                    pressureColor = 'var(--color-yellow)';
+                    pressureBg = 'rgba(245, 158, 11, 0.2)';
+                } else if (r.received_total > 5) {
+                    pressureText = 'Ổn định';
+                    pressureColor = 'var(--color-green)';
+                    pressureBg = 'rgba(16, 185, 129, 0.2)';
+                }
+                
+                const getVolumeStyle = (val) => {
+                    if (val > 150) return 'background: rgba(239,68,68,0.15); color: #fca5a5;';
+                    if (val > 40) return 'background: rgba(245,158,11,0.15); color: #fde047;';
+                    return 'background: rgba(59,130,246,0.1); color: #93c5fd;';
+                };
+                
+                const getPendingStyle = (val) => {
+                    if (val > 20) return 'background: rgba(239,68,68,0.15); color: #fca5a5;';
+                    if (val > 5) return 'background: rgba(245,158,11,0.15); color: #fde047;';
+                    return 'background: rgba(16,185,129,0.1); color: #6ee7b7;';
+                };
+                
+                const getOnlineStyle = (text, rate) => {
+                    if (text === 'N/A') return 'background: rgba(255,255,255,0.05); color: #9ca3af;';
+                    if (rate >= 90) return 'background: rgba(16,185,129,0.15); color: #6ee7b7;';
+                    if (rate >= 70) return 'background: rgba(59,130,246,0.15); color: #93c5fd;';
+                    return 'background: rgba(239,68,68,0.15); color: #fca5a5;';
+                };
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight:600">${r.field}</td>
+                    <td><div class="heatmap-cell" style="${getVolumeStyle(r.received_total)}">${r.received_total}</div></td>
+                    <td><div class="heatmap-cell" style="${getPendingStyle(r.pending_total)}">${r.pending_total}</div></td>
+                    <td><div class="heatmap-cell" style="${getOnlineStyle(onlineRateText, onlineRate)}">${onlineRateText}</div></td>
+                    <td><div class="heatmap-pressure" style="background:${pressureBg}; color:${pressureColor}; border:1px solid ${pressureColor}1a">${pressureText}</div></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Render Gauge Progress Rings (Part 5)
+        function renderGauges(t, resolveRate) {
+            const setRingPercent = (id, percent) => {
+                const ring = document.getElementById(id);
+                const radius = 32;
+                const circ = 2 * Math.PI * radius;
+                const offset = circ - (percent / 100 * circ);
+                ring.style.strokeDashoffset = offset;
+            };
+
+            setRingPercent('ring-resolve', parseFloat(resolveRate));
+            document.getElementById('gauge-resolve-val').textContent = parseFloat(resolveRate).toFixed(0) + '%';
+
+            setRingPercent('ring-ontime', t.ontime_rate);
+            document.getElementById('gauge-ontime-val').textContent = t.ontime_rate.toFixed(0) + '%';
+            
+            const beforeRate = t.resolved > 0 ? (t.resolved_before / t.resolved * 100) : 100.0;
+            setRingPercent('ring-before', beforeRate);
+            document.getElementById('gauge-before-val').textContent = beforeRate.toFixed(0) + '%';
+            
+            setRingPercent('ring-overdue', t.resolved_overdue > 0 ? (t.resolved_overdue / t.resolved * 100) : 0);
+            document.getElementById('gauge-overdue-val').textContent = (t.resolved_overdue > 0 ? (t.resolved_overdue / t.resolved * 100).toFixed(0) : 0) + '%';
+            
+            document.getElementById('ring-resolve').style.stroke = parseFloat(resolveRate) >= 90 ? 'var(--color-green)' : 'var(--color-blue)';
+            document.getElementById('ring-ontime').style.stroke = t.ontime_rate === 100 ? 'var(--color-green)' : 'var(--color-yellow)';
+            document.getElementById('ring-before').style.stroke = 'var(--color-green)';
+            document.getElementById('ring-overdue').style.stroke = t.resolved_overdue > 0 ? 'var(--color-red)' : 'var(--color-green)';
+        }
+
+        // Generate AI Text Comments and Recommendations (Part 9 & 10)
+        function generateAIText(data) {
+            const insights = [];
+            const recs = [];
+            
+            const totals = data.totals;
+            const details = data.details;
+            
+            const sortedByReceived = [...details].sort((a, b) => b.received_total - a.received_total);
+            const topReceived = sortedByReceived[0];
+            const top2Received = sortedByReceived[1];
+            
+            const sortedByPending = [...details].sort((a, b) => b.pending_total - a.pending_total);
+            const topPending = sortedByPending[0];
+            
+            insights.push(`Tổng số hồ sơ tiếp nhận và xử lý trong kỳ đạt <strong>${totals.received}</strong> hồ sơ (trong đó nhận mới <strong>${totals.received - totals.prev}</strong> hồ sơ, chuyển tiếp từ kỳ trước <strong>${totals.prev}</strong> hồ sơ).`);
+            
+            insights.push(`Năng lực giải quyết đạt mức cao: đã giải quyết dứt điểm <strong>${totals.resolved}</strong> hồ sơ, đạt tỷ lệ xử lý hồ sơ phát sinh trong kỳ ở mức <strong>${((totals.resolved / totals.received) * 100).toFixed(1)}%</strong>.`);
+            
+            if (totals.resolved_overdue === 0) {
+                insights.push(`Kỷ luật kỷ cương hành chính được giữ vững: Điểm sáng lớn nhất là không để phát sinh bất kỳ hồ sơ nào giải quyết quá hạn (<strong>đúng hạn 100%</strong>).`);
+            } else {
+                insights.push(`Đã phát sinh <strong>${totals.resolved_overdue}</strong> hồ sơ giải quyết quá hạn trong kỳ báo cáo (tỷ lệ giải quyết đúng hạn đạt <strong>${totals.ontime_rate}%</strong>).`);
+            }
+            
+            insights.push(`Tỷ lệ hồ sơ trực tuyến trong kỳ đạt mức rất cao: <strong>${totals.online_rate}%</strong> (${totals.online}/${totals.online + totals.offline} hồ sơ mới), phản ánh sự chuyển biến tích cực trong chuyển đổi số.`);
+            
+            if (topReceived) {
+                const share = ((topReceived.received_total / totals.received) * 100).toFixed(1);
+                insights.push(`Khối lượng hồ sơ tiếp nhận tập trung chủ yếu ở lĩnh vực <strong>${topReceived.field}</strong> với <strong>${topReceived.received_total}</strong> hồ sơ (chiếm <strong>${share}%</strong> tổng hồ sơ toàn xã).`);
+            }
+            
+            if (top2Received && top2Received.received_total > 5) {
+                insights.push(`Đứng thứ hai về khối lượng công việc là lĩnh vực <strong>${top2Received.field}</strong> với <strong>${top2Received.received_total}</strong> hồ sơ tiếp nhận.`);
+            }
+            
+            if (totals.pending > 0) {
+                if (totals.pending_overdue === 0) {
+                    insights.push(`Hồ sơ đang giải quyết chuyển kỳ sau là <strong>${totals.pending}</strong> hồ sơ. Toàn bộ <strong>100%</strong> các hồ sơ này đều đang trong hạn quy định.`);
+                } else {
+                    insights.push(`Có <strong>${totals.pending}</strong> hồ sơ chuyển tiếp, trong đó phát sinh <strong>${totals.pending_overdue}</strong> hồ sơ quá hạn cần đôn đốc làm gấp.`);
+                }
+            } else {
+                insights.push(`Trung tâm đã hoàn tất 100% hồ sơ, không có hồ sơ chuyển tiếp xử lý sang tuần sau.`);
+            }
+            
+            if (topPending && topPending.pending_total > 0) {
+                insights.push(`Số lượng hồ sơ đang tiếp tục xử lý tập trung lớn nhất ở lĩnh vực <strong>${topPending.field}</strong> với <strong>${topPending.pending_total}</strong> hồ sơ đang trong hạn.`);
+            }
+            
+            let rating = '';
+            if (totals.online_rate >= 90) rating = 'Rất Tốt';
+            else if (totals.online_rate >= 80) rating = 'Tốt';
+            else if (totals.online_rate >= 60) rating = 'Trung bình';
+            else rating = 'Cần cải thiện';
+            
+            const onlineFields = details.filter(r => (r.received_online + r.received_offline) > 0)
+                .map(r => ({
+                    field: r.field,
+                    rate: (r.received_online / (r.received_online + r.received_offline)) * 100
+                }))
+                .sort((a, b) => b.rate - a.rate);
+                
+            if (onlineFields.length > 0) {
+                const bestField = onlineFields[0];
+                const worstField = onlineFields[onlineFields.length - 1];
+                insights.push(`Mức độ chuyển đổi số được đánh giá đạt loại <strong>${rating}</strong>. Trong đó lĩnh vực trực tuyến cao nhất là <strong>${bestField.field}</strong> (${bestField.rate.toFixed(0)}%), thấp nhất là <strong>${worstField.field}</strong> (${worstField.rate.toFixed(0)}%).`);
+            }
+
+            recs.push(`Tiếp tục duy trì chất lượng giải quyết thủ tục hành chính, bảo đảm tỷ lệ đúng hạn <strong>100%</strong>.`);
+            
+            if (topPending && topPending.pending_total > 0) {
+                recs.push(`Theo dõi sát và đôn đốc các công chức chuyên trách lĩnh vực <strong>${topPending.field}</strong> để đẩy nhanh tiến độ giải quyết <strong>${topPending.pending_total}</strong> hồ sơ đang xử lý.`);
+            }
+            
+            const lowOnlineFields = onlineFields.filter(f => f.rate < 60);
+            if (lowOnlineFields.length > 0) {
+                const listFields = lowOnlineFields.map(f => f.field).slice(0, 3).join(', ');
+                recs.push(`Tập trung tuyên truyền, hỗ trợ công dân nộp hồ sơ trực tuyến đối với các lĩnh vực có tỷ lệ trực tuyến thấp (đặc biệt là: <strong>${listFields}</strong>).`);
+            } else {
+                recs.push(`Duy trì và phát huy hiệu quả hỗ trợ hướng dẫn trực tuyến dịch vụ công trực tuyến tại bộ phận một cửa.`);
+            }
+            
+            recs.push(`Chủ động rà soát, cảnh báo sớm đối với các hồ sơ đất đai và hộ tịch chuẩn bị đến hạn xử lý để không xảy ra quá hạn.`);
+            
+            if (topReceived && topReceived.received_total > 100) {
+                recs.push(`Bố trí dự phòng nguồn lực hỗ trợ cán bộ tiếp nhận tại các quầy có khối lượng hồ sơ tiếp nhận lớn (đặc biệt là quầy <strong>${topReceived.field}</strong>).`);
+            }
+            
+            recs.push(`Tăng cường ứng dụng VNeID và thực hiện Đề án 06 trong việc chuẩn hóa thông tin giải quyết thủ tục hành chính tại xã.`);
+            
+            return { insights, recs };
+        }
+
+        function renderAILists(insights, recs) {
+            const insightsContainer = document.getElementById('ai-insights-list');
+            insightsContainer.innerHTML = '';
+            insights.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'ai-item';
+                div.innerHTML = `<span>${item}</span>`;
+                insightsContainer.appendChild(div);
+            });
+
+            const recsContainer = document.getElementById('ai-recs-list');
+            recsContainer.innerHTML = '';
+            recs.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'ai-item';
+                div.innerHTML = `<span>${item}</span>`;
+                recsContainer.appendChild(div);
+            });
+        }
+
+        // Render Trend charts (Trend View)
+        function renderTrendCharts() {
+            const weeks = dashboardData.map(w => w.short_name.replace('Tuần ', ''));
+            const receivedData = dashboardData.map(w => w.totals.received);
+            const resolvedData = dashboardData.map(w => w.totals.resolved);
+            const onlineRateData = dashboardData.map(w => w.totals.online_rate);
+            const ontimeRateData = dashboardData.map(w => w.totals.ontime_rate);
+
+            // Chart 1: Volume Trend
+            const ctx1 = document.getElementById('trendVolumeChart').getContext('2d');
+            if (trendVolumeChart) trendVolumeChart.destroy();
+            
+            trendVolumeChart = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: weeks,
+                    datasets: [
+                        {
+                            label: 'Tổng hồ sơ tiếp nhận',
+                            data: receivedData,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Tổng hồ sơ giải quyết',
+                            data: resolvedData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#f3f4f6' } }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#9ca3af' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9ca3af' }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Rates Trend
+            const ctx2 = document.getElementById('trendRateChart').getContext('2d');
+            if (trendRateChart) trendRateChart.destroy();
+            
+            trendRateChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: weeks,
+                    datasets: [
+                        {
+                            label: 'Tỷ lệ trực tuyến (%)',
+                            data: onlineRateData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            tension: 0.2
+                        },
+                        {
+                            label: 'Tỷ lệ đúng hạn (%)',
+                            data: ontimeRateData,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            tension: 0.2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#f3f4f6' } }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: '#9ca3af' },
+                            max: 100,
+                            min: 50
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#9ca3af' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Modal methods for JSON database management
+        function openDataModal() {
+            const modal = document.getElementById('data-modal');
+            const textarea = document.getElementById('json-textarea');
+            textarea.value = JSON.stringify(dashboardData, null, 2);
+            modal.style.display = 'flex';
+        }
+
+        function closeDataModal() {
+            document.getElementById('data-modal').style.display = 'none';
+        }
+
+        function saveJsonData() {
+            const textarea = document.getElementById('json-textarea');
+            try {
+                const parsed = JSON.parse(textarea.value);
+                if (Array.isArray(parsed)) {
+                    dashboardData = parsed;
+                    initWeekSelector();
+                    // update to latest
+                    const latestIdx = dashboardData.length - 1;
+                    document.getElementById('week-selector').value = latestIdx;
+                    updateDashboard(latestIdx);
+                    closeDataModal();
+                    alert('Lưu dữ liệu mới thành công! Số lượng tuần: ' + dashboardData.length);
+                } else {
+                    alert('Dữ liệu nhập vào phải là một Mảng (Array) JSON chứa danh sách các tuần báo cáo.');
+                }
+            } catch(e) {
+                alert('JSON không hợp lệ: ' + e.message);
+            }
+        }
+    </script>
+</body>
+</html>
